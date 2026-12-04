@@ -8,7 +8,6 @@ tags: ['分布式存储', 'KV', 'Key-List', 'LSM-Tree', 'RocksDB', '存储架构
 
 # 从 LSM-Tree 到列表引擎：分布式 KV 存储内核、读写放大与「轻索引 + mGet 回表」模式实战
 
-> **TL;DR**
 > 在[第 1 篇总纲](/blog/storage-architecture-overview-and-selection/)中，我们完成了架构的「第一刀」：轻重分离。把几十 KB 的风控决策大报文剥离出关系型主表，送入底层基于 LSM-Tree 的分布式 KV，单笔点查稳定在 0.1~0.3ms；同时留下了悬念：既然底层引擎吞吐如此惊人，能不能直接用 KV 或定制的 Key-List 列表引擎来承载千万级台账？
 >
 > 答案是：**KV 的 Value 是纯粹的黑盒字节流，天然缺少二级索引；而白盒 Key-List 虽支持服务端下推过滤，但其物理分片强依赖外层分片键（Sharding Key）。**

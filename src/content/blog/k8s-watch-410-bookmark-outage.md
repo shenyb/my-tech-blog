@@ -8,7 +8,7 @@ tags: ['Kubernetes', 'Watch', 'etcd', 'Redis', '事故复盘', 'Java', '部署�
 
 # K8s Watch 410 升级踩雷：Redis bookmark 过期，重启删 key 才恢复
 
-> **TL;DR** 2026-08-20 傍晚，部署平台滚动升级到 `4.0.0.731` 后，正式环境 env 117（高新-chc）的 Pod 事件监听开始疯狂报 **HTTP 410 `resourceVersion too old`**。微信告警每 3 分钟一条，我重启、回滚、停服折腾了一个多小时，**都没好**。最后删掉 Redis 里一个共享 bookmark key，再重启，watch 才恢复正常。根因不是 K8s 挂了，而是 **启动续传用的 Redis revision 已经落后于 etcd 压缩线**——而旧代码的断连重连逻辑，在业务高峰下也救不回来。
+> 2026-08-20 傍晚，部署平台滚动升级到 `4.0.0.731` 后，正式环境 env 117（高新-chc）的 Pod 事件监听开始疯狂报 **HTTP 410 `resourceVersion too old`**。微信告警每 3 分钟一条，我重启、回滚、停服折腾了一个多小时，**都没好**。最后删掉 Redis 里一个共享 bookmark key，再重启，watch 才恢复正常。根因不是 K8s 挂了，而是 **启动续传用的 Redis revision 已经落后于 etcd 压缩线**——而旧代码的断连重连逻辑，在业务高峰下也救不回来。
 
 ---
 

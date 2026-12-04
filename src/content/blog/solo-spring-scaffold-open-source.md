@@ -7,7 +7,7 @@ category: engineering
 tags: ['Spring Boot', '脚手架', '工程化', 'MyBatis-Plus', '开源']
 ---
 
-> **TL;DR** 每次新开 Spring Boot 项目，都要重复粘贴统一返回体、MyBatis-Plus、Flyway、JWT、Dockerfile……我开源了 [solo-spring-scaffold](https://github.com/shenyb/solo-spring-scaffold)：Python CLI 一键生成 Spring Boot 3.x 多模块、可运行、带完整工程化基建的项目骨架。Initializr 太轻，RuoYi 太重，我们卡在中间甜点区。
+> 每次新开 Spring Boot 项目，都要重复粘贴统一返回体、MyBatis-Plus、Flyway、JWT、Dockerfile……我开源了 [solo-spring-scaffold](https://github.com/shenyb/solo-spring-scaffold)：Python CLI 一键生成 Spring Boot 3.x 多模块、可运行、带完整工程化基建的项目骨架。Initializr 太轻，RuoYi 太重，我们卡在中间甜点区。
 
 ---
 
