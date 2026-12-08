@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>计算机执行地图</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="map-data.js"></script>
+  <script defer src="mysql-lab.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">⌘</span> 执行地图 <span class="brand-en">/ EXECUTION ATLAS</span></a>
+    <span class="edition"><i aria-hidden="true"></i> 本地学习实验室 <span>V0.1</span></span>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow"><span aria-hidden="true"></span> 从应用到硬件</p>
+      <h1 id="page-title">计算机执行地图</h1>
+      <p class="hero-copy">页是谁的？缓存在哪里？数据什么时候才真正落盘？<br class="wide-only">先在图上找到概念，再跟着一次操作看数据怎么走。</p>
+    </section>
+
+    <div class="workspace-bar">
+      <nav class="views" aria-label="视图">
+        <button type="button" id="overview-button" aria-pressed="true"><span aria-hidden="true">01</span> 分层总图</button>
+        <button type="button" id="lab-button" aria-pressed="false"><span aria-hidden="true">02</span> MySQL 刷盘实验</button>
+      </nav>
+      <span class="workspace-note">可点击 · 可单步 · 可重来</span>
+    </div>
+
+    <div class="workspace">
+      <section class="panel map-panel" aria-labelledby="map-heading">
+        <header class="panel-header map-header">
+          <div><p class="kicker">SYSTEM MAP</p><h2 id="map-heading">系统分层</h2></div>
+          <span class="legend" id="map-legend">虚线：与所选节点相关</span>
+        </header>
+        <p class="map-intro">上下表示归属，不代表数据依次经过。<a class="bridge-link" href="#page-bridge">两种页怎么对应？<span aria-hidden="true"> ↓</span></a></p>
+        <div id="map-layers"></div>
+        <div class="map-foot" id="map-foot"><span aria-hidden="true">↳</span> 同样叫「页」或「缓存」，先问：<strong>谁管理？里面放什么？</strong></div>
+        <section class="map-note" id="lab-concept" aria-label="实验中的节点释义" hidden></section>
+
+        <section class="page-bridge" aria-labelledby="page-bridge">
+          <p class="kicker">PAGE / P42</p>
+          <h3 id="page-bridge" tabindex="-1">同一个 InnoDB 页，和操作系统的页有什么关系？</h3>
+          <p class="bridge-caption">InnoDB 定义 P42 的格式、管理两处内容。刚改过的内存副本可以和数据文件里的内容不同。</p>
+          <div class="bridge-copies">
+            <div class="bridge-copy"><strong>Buffer Pool</strong><span>P42 的内存副本</span><span class="bridge-state" id="bridge-memory"></span></div>
+            <div class="bridge-transfer"><span aria-hidden="true">↔</span>读入 / 写回</div>
+            <div class="bridge-copy"><strong>数据文件</strong><span>文件中的 P42</span><span class="bridge-state" id="bridge-disk"></span></div>
+          </div>
+          <div class="bridge-backing">
+            <p>P42 在 Buffer Pool 中时，占用 MySQL 进程的一段虚拟地址</p>
+            <p><strong>操作系统的虚拟内存页</strong> · 按地址边界划分</p>
+            <div class="bridge-tiles" aria-label="图例：四个 4 KiB 虚拟内存页" role="img">
+              <span>4 KiB</span><span>4 KiB</span><span>4 KiB</span><span>4 KiB</span>
+            </div>
+            <p>OS 维护页表，把已驻留的虚拟页映射到 <strong>RAM 里的物理页框</strong>；不需要知道里面存的是余额还是索引。</p>
+          </div>
+          <p class="bridge-caption">图例：假设 InnoDB 页为 16 KiB、虚拟页为 4 KiB，且地址对齐，内存副本正好跨 4 个虚拟页。大小和数量不是固定关系。</p>
+          <a class="bridge-link bridge-return" href="#lab-status">返回实验状态 <span aria-hidden="true">↑</span></a>
+        </section>
+      </section>
+
+      <aside class="panel side-panel" id="concept-panel" aria-label="节点讲解">
+        <div id="concept-content" aria-live="polite"></div>
+        <div class="lab-entry">
+          <p class="kicker">LAB 01 / MYSQL</p>
+          <h3>UPDATE 成功，数据页落盘了吗？</h3>
+          <p>修改一条记录，在不同时间点断电，看看重启后读到的是哪个值。</p>
+          <button type="button" class="button primary" id="start-button">运行实验 <span aria-hidden="true">→</span></button>
+        </div>
+      </aside>
+
+      <section class="panel side-panel" id="lab-panel" aria-labelledby="lab-heading" hidden>
+        <header class="panel-header lab-header">
+          <div><p class="kicker">LAB 01 / MYSQL</p><h2 id="lab-heading" tabindex="-1">一次 UPDATE 的去向</h2></div>
+          <button type="button" class="button text" id="reset-button">重置</button>
+        </header>
+        <div class="sql"><code>UPDATE account SET balance = 120 WHERE id = 7;</code></div>
+        <p class="lab-assumptions">模拟场景：从 100 改为 120。提交时同步持久化 redo（<code>innodb_flush_log_at_trx_commit=1</code>），不模拟 binlog、并发或部分写入。此处只演示数据页在提交后刷写的一个时序。</p>
+        <ol class="timeline" id="timeline" aria-label="实验时间线"></ol>
+        <div id="lab-status" tabindex="-1" aria-live="polite" aria-atomic="true">
+          <div class="step-copy"><p class="kicker" id="step-label"></p><h3 id="step-title"></h3><p id="step-description"></p></div>
+          <dl class="state-list" id="state-list"></dl>
+          <div class="recovery" id="recovery" hidden></div>
+        </div>
+        <a class="bridge-link lab-pages-link" href="#page-bridge">P42 和操作系统的页怎么对应？<span aria-hidden="true"> ↓</span></a>
+        <div class="controls" role="group" aria-label="实验控制">
+          <button type="button" class="button secondary" id="prev-button">上一步</button>
+          <button type="button" class="button primary" id="next-button">下一步 <span aria-hidden="true">→</span></button>
+          <button type="button" class="button danger" id="crash-button">模拟此刻断电</button>
+          <button type="button" class="button primary" id="recover-button" hidden>重启并恢复</button>
+          <button type="button" class="button secondary" id="resume-button" hidden>返回断电前</button>
+        </div>
+      </section>
+    </div>
+    <noscript><p>这个页面需要 JavaScript 来切换节点和执行步骤。</p></noscript>
+    <footer class="footer"><span>执行地图 / 01</span><span>教学模拟 · 不连接真实数据库</span></footer>
+  </main>
+</body>
+</html>
