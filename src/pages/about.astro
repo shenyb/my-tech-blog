@@ -2,7 +2,6 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
 const title = '开篇词';
 const description = '为什么要建这个站、写给谁看、能收获什么——干货·工程化复盘的开篇词';
 ---
@@ -10,18 +9,16 @@ const description = '为什么要建这个站、写给谁看、能收获什么�
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description} />
-		<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "Article",
-				"headline": "开篇词：干货是怎么来的",
-				"description": description,
-				"datePublished": "2026-06-29",
-				"author": { "@type": "Person", "name": "申延彬" },
-				"publisher": { "@type": "Person", "name": "申延彬" }
-			}
-		</script>
+		<BaseHead title={title} description={description} />
+		<script type="application/ld+json" set:html={JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'Article',
+			headline: '开篇词：干货是怎么来的',
+			description,
+			datePublished: '2026-06-29',
+			author: { '@type': 'Person', name: '申延彬' },
+			publisher: { '@type': 'Person', name: '申延彬' },
+		})} />
 	</head>
 	<body>
 		<Header />

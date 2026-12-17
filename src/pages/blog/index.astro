@@ -4,7 +4,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_DESCRIPTION } from '../../consts';
 
 const allPosts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -23,7 +23,7 @@ for (const tag of allTags) {
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`事故复盘 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title="事故复盘" description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
